@@ -1,0 +1,116 @@
+{% extends "gestion_paiements/base.html" %}
+
+{% block title %}Étudiants{% endblock %}
+
+{% block content %}
+
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card shadow-sm glass">
+            <div class="card-body p-0">
+                <div class="p-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0">Liste des étudiants</h5>
+                        <span class="badge bg-light text-muted">{{ etudiants|length }}</span>
+                    </div>
+                    <div style="min-width:280px;">
+                        <input id="studentSearch" class="form-control" placeholder="Rechercher par nom, matricule ou email" />
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Matricule</th>
+                                <th>Nom complet</th>
+                                <th>Faculté</th>
+                                <th>Date de naissance</th>
+                                <th>Email</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for etudiant in etudiants %}
+                            <tr>
+                                <td class="fw-semibold">{{ etudiant.matricule }}</td>
+                                <td>{{ etudiant.nom }} {{ etudiant.prenom }}</td>
+                                <td>{{ etudiant.faculte.nom|title }}</td>
+                                <td>{{ etudiant.date_naissance|date:"d/m/Y" }}</td>
+                                <td>{{ etudiant.email|default:"N/A" }}</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'gestion_paiements:etudiant_modifier' etudiant.id_etudiant %}"
+                                           class="btn btn-sm btn-outline-primary" title="Modifier">✎ Modifier</a>
+                                        <a href="#" title="Supprimer"
+                                           class="btn btn-sm btn-outline-danger btn-delete-student"
+                                           data-student-id="{{ etudiant.id_etudiant }}"
+                                           data-student-name="{{ etudiant.matricule }} - {{ etudiant.nom }} {{ etudiant.prenom }}"
+                                           data-has-payments="{% if etudiant.nb_paiements %}1{% else %}0{% endif %}"
+                                           data-action-simple="{% url 'gestion_paiements:etudiant_supprimer' etudiant.id_etudiant %}"
+                                           data-action-full="{% url 'gestion_paiements:etudiant_supprimer_avec_paiements' etudiant.id_etudiant %}">
+                                           🗑 Supprimer</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center fst-italic">Aucun étudiant enregistré.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card shadow-sm border-0" id="etudiant-form">
+            <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <h5 class="mb-0">Ajouter un étudiant</h5>
+                <small class="text-muted">Tous les champs importants en un coup d'œil</small>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <label class="form-label" for="id_{{ field.name }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-primary btn-neon">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteStudentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmer la suppression</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteStudentText">Voulez-vous supprimer cet étudiant ?</p>
+      </div>
+      <div class="modal-footer">
+        <form id="deleteStudentForm" method="post" action="">
+          {% csrf_token %}
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button id="deleteStudentConfirmBtn" type="submit" class="btn btn-danger">Supprimer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

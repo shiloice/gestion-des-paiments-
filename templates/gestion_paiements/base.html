@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Gestion des paiements{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="{% static 'css/gestion_paiements.css' %}" />
+</head>
+<body>
+<!-- Animated background canvas -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar py-4">
+            <div class="px-3 d-flex flex-column gap-3">
+                <div>
+                    <span class="badge-soft">Paiements Univ</span>
+                    <h4 class="fw-bold mt-2 mb-1">Panneau de contrôle</h4>
+                    <p class="text-white-75 mb-0">Suivi des frais et inscriptions</p>
+                </div>
+                <div class="nav flex-column gap-2">
+                    <a class="nav-link px-3 py-2 {% if request.resolver_match.url_name == 'accueil' %}active{% endif %}" href="{% url 'gestion_paiements:accueil' %}"><span class="icon">🏠</span>Accueil</a>
+                    <a class="nav-link px-3 py-2 {% if request.resolver_match.url_name == 'tableau_de_bord' %}active{% endif %}" href="{% url 'gestion_paiements:tableau_de_bord' %}"><span class="icon">📊</span>Tableau de bord</a>
+                    <a class="nav-link px-3 py-2 {% if request.resolver_match.url_name == 'facultes' %}active{% endif %}" href="{% url 'gestion_paiements:facultes' %}"><span class="icon">🏛️</span>Facultés</a>
+                    <a class="nav-link px-3 py-2 {% if request.resolver_match.url_name == 'etudiants' %}active{% endif %}" href="{% url 'gestion_paiements:etudiants' %}"><span class="icon">🎓</span>Étudiants</a>
+                    <a class="nav-link px-3 py-2 {% if request.resolver_match.url_name == 'frais' %}active{% endif %}" href="{% url 'gestion_paiements:frais' %}"><span class="icon">💼</span>Frais</a>
+                    <a class="nav-link px-3 py-2 {% if request.resolver_match.url_name == 'paiements' %}active{% endif %}" href="{% url 'gestion_paiements:paiements' %}"><span class="icon">💰</span>Paiements</a>
+                </div>
+                <div class="mt-3 theme-toggle">
+                    <span>Mode</span>
+                    <label class="switch">
+                        <input id="themeSwitch" type="checkbox" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </nav>
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5 py-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div></div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'gestion_paiements:etudiants' %}" class="btn btn-primary btn-neon">Ajouter un étudiant</a>
+          <a href="{% url 'gestion_paiements:paiements' %}" class="btn btn-outline-primary btn-neon">Voir paiements</a>
+        </div>
+            </div>
+            {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    const root = document.documentElement;
+    const key = 'ui.theme';
+    const saved = localStorage.getItem(key);
+    if (saved === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+    }
+    const switchEl = document.getElementById('themeSwitch');
+    if (switchEl) {
+      switchEl.checked = root.getAttribute('data-theme') === 'dark';
+      switchEl.addEventListener('change', function () {
+        const dark = this.checked;
+        if (dark) {
+          root.setAttribute('data-theme', 'dark');
+          localStorage.setItem(key, 'dark');
+        } else {
+          root.removeAttribute('data-theme');
+          localStorage.setItem(key, 'light');
+        }
+      });
+    }
+  })();
+  </script>
+  <script src="{% static 'js/gestion_paiements.js' %}"></script>
+</body>
+</html>

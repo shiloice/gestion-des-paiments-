@@ -1,0 +1,107 @@
+{% extends "gestion_paiements/base.html" %}
+
+{% block title %}Tableau de bord – Paiements{% endblock %}
+
+{% block content %}
+<section class="page-header d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+    <div class="hero-card">
+        <div class="icon-bubble">📊</div>
+        <div>
+            <h1>Tableau de bord</h1>
+            <p class="text-muted mb-0">Surveillez les paiements et suivez les performances en temps réel.</p>
+        </div>
+    </div>
+    <a href="{% url 'gestion_paiements:paiements' %}" class="link-chevron">Voir l'historique des paiements →</a>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <p>Total encaissé</p>
+            <h3>{{ total_paiements|floatformat:2 }} $</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <p>Étudiants inscrits</p>
+            <h3>{{ total_etudiants }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <p>Tranches définies</p>
+            <h3>{{ total_tranches }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Derniers paiements</h5>
+                <span class="badge-soft">Actualisé</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Étudiant</th>
+                                <th>Tranche</th>
+                                <th>Montant</th>
+                                <th>Mode</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for paiement in derniers_paiements %}
+                            <tr>
+                                <td>{{ paiement.date_paiement|date:"d/m/Y H:i" }}</td>
+                                <td>{{ paiement.etudiant.nom }} {{ paiement.etudiant.prenom }}</td>
+                                <td>{{ paiement.tranche.frais.description }} ({{ paiement.tranche.numero_tranche }})</td>
+                                <td>{{ paiement.montant_paye|floatformat:2 }} $</td>
+                                <td>{{ paiement.mode_paiement|default:"N/A" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center fst-italic">Aucun paiement pour le moment.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Structure des frais</h5>
+            </div>
+            <div class="card-body">
+                {% for frais_item in frais %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">{{ frais_item.description }}</h6>
+                            <span class="badge-soft">{{ frais_item.montant_total|floatformat:2 }} $</span>
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            {% for tranche in frais_item.tranches.all %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Tranche {{ tranche.numero_tranche }}{% if tranche.echeance %} · échéance {{ tranche.echeance|date:"d/m/Y" }}{% endif %}</span>
+                                <strong>{{ tranche.montant|floatformat:2 }} $</strong>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item fst-italic">Aucune tranche définie.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% empty %}
+                    <p class="fst-italic mb-0">Aucun frais enregistré.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

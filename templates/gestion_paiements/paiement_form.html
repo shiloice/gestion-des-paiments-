@@ -1,0 +1,69 @@
+{% extends 'gestion_paiements/base.html' %}
+
+{% block title %}Ajouter un paiement{% endblock %}
+
+{% block content %}
+<div class="card card-glass p-4 mx-auto" style="max-width:720px;">
+  <h3 class="mb-3">Ajouter un paiement</h3>
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label">Étudiant</label>
+        {{ form.etudiant }}
+        {% if form.etudiant.errors %}
+          <div class="text-danger small">{{ form.etudiant.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Tranche</label>
+        {{ form.tranche }}
+        {% if form.tranche.errors %}
+          <div class="text-danger small">{{ form.tranche.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Date</label>
+        {{ form.date_paiement }}
+        {% if form.date_paiement.errors %}
+          <div class="text-danger small">{{ form.date_paiement.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Montant</label>
+        {{ form.montant_paye }}
+        {% if form.montant_paye.errors %}
+          <div class="text-danger small">{{ form.montant_paye.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Mode</label>
+        {{ form.mode_paiement }}
+        {% if form.mode_paiement.errors %}
+          <div class="text-danger small">{{ form.mode_paiement.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Référence (optionnelle)</label>
+        {{ form.reference }}
+        {% if form.reference.errors %}
+          <div class="text-danger small">{{ form.reference.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+    </div>
+    <div class="d-flex justify-content-end mt-4">
+      <a href="{% url 'gestion_paiements:paiements' %}" class="btn btn-outline-secondary me-2">Annuler</a>
+      <button type="submit" class="btn btn-primary btn-neon">Enregistrer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

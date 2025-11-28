@@ -1,0 +1,17 @@
+{% extends "gestion_paiements/base.html" %}
+
+{% block title %}Confirmer la suppression{% endblock %}
+
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:640px;">
+  <h3 class="mb-3">Supprimer l'étudiant</h3>
+  <p>Voulez-vous vraiment supprimer <strong>{{ etudiant.matricule }} - {{ etudiant.nom }} {{ etudiant.prenom }}</strong> ? Cette action est irréversible.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="d-flex justify-content-end gap-2">
+      <a href="{% url 'gestion_paiements:etudiants' %}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-danger">Supprimer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

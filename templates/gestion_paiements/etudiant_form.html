@@ -1,0 +1,42 @@
+{% extends "gestion_paiements/base.html" %}
+
+{% block title %}Modifier un étudiant{% endblock %}
+
+{% block content %}
+<div class="card glass p-4 mx-auto" style="max-width:720px;">
+  <h3 class="mb-3">Modifier un étudiant</h3>
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="col-md-6">
+          <label class="form-label" for="id_{{ field.name }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between mt-4">
+      <div>
+        <a href="{% url 'gestion_paiements:etudiant_supprimer' etudiant.id_etudiant %}"
+           class="btn btn-outline-danger me-2"
+           onclick="return confirm('Confirmer la suppression de cet étudiant ?');">Supprimer</a>
+        {% if etudiant.paiements.count %}
+        <a href="{% url 'gestion_paiements:etudiant_supprimer_avec_paiements' etudiant.id_etudiant %}"
+           class="btn btn-danger"
+           onclick="return confirm('Cet étudiant a des paiements. Les supprimer aussi ?');">Supprimer (avec paiements)</a>
+        {% endif %}
+      </div>
+      <div>
+        <a href="{% url 'gestion_paiements:etudiants' %}" class="btn btn-outline-secondary me-2">Annuler</a>
+        <button type="submit" class="btn btn-primary btn-neon">Enregistrer</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

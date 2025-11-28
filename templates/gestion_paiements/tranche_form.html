@@ -1,0 +1,25 @@
+{% extends "gestion_paiements/base.html" %}
+{% block title %}Modifier une tranche{% endblock %}
+{% block content %}
+<div class="card glass p-4 mx-auto" style="max-width:720px;">
+  <h3 class="mb-3">Modifier une tranche</h3>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="col-md-6">
+          <label class="form-label" for="id_{{ field.name }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="d-flex justify-content-end mt-4">
+      <a href="{% url 'gestion_paiements:frais' %}" class="btn btn-outline-secondary me-2">Annuler</a>
+      <button type="submit" class="btn btn-primary btn-neon">Enregistrer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
